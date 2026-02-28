@@ -141,6 +141,48 @@
       background: #e94560;
       color: #fff;
     }
+
+    #match-banner {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.82);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1.5rem;
+      z-index: 10;
+    }
+
+    #match-banner.show { display: flex; }
+
+    #match-banner h2 {
+      font-size: 2.8rem;
+      letter-spacing: 4px;
+      color: #e94560;
+    }
+
+    #match-banner p {
+      font-size: 1.1rem;
+      color: #aaa;
+    }
+
+    #new-match-btn {
+      padding: 0.65rem 2.2rem;
+      font-size: 1rem;
+      border: 2px solid #a8dadc;
+      background: transparent;
+      color: #a8dadc;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    #new-match-btn:hover {
+      background: #a8dadc;
+      color: #1a1a2e;
+    }
   </style>
 </head>
 <body>
@@ -178,6 +220,12 @@
   </div>
 
   <button id="restart">Restart</button>
+
+  <div id="match-banner">
+    <h2 id="match-winner-text"></h2>
+    <p>First to 5 wins the match!</p>
+    <button id="new-match-btn">New Match</button>
+  </div>
 
   <script>
     const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -242,6 +290,8 @@
       cells[i].classList.add(player.toLowerCase(), 'taken');
     }
 
+    const MATCH_WIN = 5;
+
     function endGame(result) {
       over = true;
       if (result.winner) {
@@ -249,11 +299,21 @@
         const label = (mode === 'ai' && result.winner === 'O') ? 'AI' : result.winner;
         statusEl.textContent = `${label} wins!`;
         scores[result.winner]++;
+        updateScoreboard();
+        if (scores[result.winner] >= MATCH_WIN) {
+          setTimeout(() => showMatchWinner(label), 600);
+          return;
+        }
       } else {
         statusEl.textContent = "It's a draw!";
         scores.draw++;
+        updateScoreboard();
       }
-      updateScoreboard();
+    }
+
+    function showMatchWinner(label) {
+      document.getElementById('match-winner-text').textContent = `${label} wins the match!`;
+      document.getElementById('match-banner').classList.add('show');
     }
 
     function updateScoreboard() {
@@ -345,6 +405,12 @@
 
     cells.forEach(c => c.addEventListener('click', handleClick));
     document.getElementById('restart').addEventListener('click', init);
+    document.getElementById('new-match-btn').addEventListener('click', () => {
+      document.getElementById('match-banner').classList.remove('show');
+      scores = { X: 0, O: 0, draw: 0 };
+      updateScoreboard();
+      init();
+    });
 
     init();
   </script>
